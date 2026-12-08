@@ -8,6 +8,7 @@ Guía para entender `biblioteca.py` desde cero. Léela en orden: cada sección s
 python3 biblioteca.py
 # Biblioteca Central: 4 materiales, 0 prestamos activos, multas $22,500
 # Todas las pruebas pasaron
+# Pruebas del reto Audiolibro pasaron
 ```
 
 ---
@@ -46,7 +47,8 @@ biblioteca.py
 ├── 2. Hijos (HERENCIA)              ← frutas concretas: manzana, pera, mango
 │      ├── Libro    + autor    → 14 días, $1.000/día, tope $20.000
 │      ├── Revista  + edicion  →  7 días, $500/día, 2 días de gracia
-│      └── Dvd      + minutos  →  3 días, $3.000 fijo + $2.000/día
+│      ├── Dvd      + minutos  →  3 días, $3.000 fijo + $2.000/día
+│      └── Audiolibro + narrador → 10 días, $800/día sin tope (reto 1)
 │
 ├── 3. Biblioteca (COMPOSICIÓN)      ← el edificio que TIENE materiales
 │      __catalogo   = el estante
@@ -164,12 +166,17 @@ elif isinstance(material, Revista):
     multa = ...
 ```
 
-¿Por qué está mal? Si mañana llega un `Audiolibro`, habría que abrir `Biblioteca` y agregar otro `elif`. Con polimorfismo, **solo se crea la clase nueva** y `Biblioteca` no se toca:
+¿Por qué está mal? Si mañana llega un `Audiolibro`, habría que abrir `Biblioteca` y agregar otro `elif`. Con polimorfismo, **solo se crea la clase nueva** y `Biblioteca` no se toca. Así quedó en `biblioteca.py`:
 
 ```python
 class Audiolibro(Material):
     DIAS_PRESTAMO = 10
-    MULTA_DIA = 800
+    MULTA_DIA = 800  # sin tope
+
+    def __init__(self, codigo, titulo, narrador, ejemplares=1):
+        super().__init__(codigo, titulo, ejemplares)
+        self.narrador = narrador
+
     def calcular_multa(self, dias_retraso):
         return max(0, dias_retraso) * self.MULTA_DIA
 # Biblioteca ya funciona con esto sin cambiarle una sola línea.
@@ -389,4 +396,4 @@ Una excepción es una **alarma** que detiene la operación y avisa qué salió m
    print(b)
    ```
 
-6. Reto: agrega la clase `Audiolibro` de la sección 3.3 y comprueba que `Biblioteca` funciona sin tocarla.
+6. Reto: lee la clase `Audiolibro` en `biblioteca.py` y sus pruebas al final del archivo. Comprueba que `Biblioteca` no tuvo que cambiar.
